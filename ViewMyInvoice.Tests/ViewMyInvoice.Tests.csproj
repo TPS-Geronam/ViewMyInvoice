@@ -1,9 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- Tests run against Uno's reference assemblies on purpose: they cover models and services, not UI. -->
+    <UnoDisableUNOB0025Validation>true</UnoDisableUNOB0025Validation>
   </PropertyGroup>
 
   <ItemGroup>

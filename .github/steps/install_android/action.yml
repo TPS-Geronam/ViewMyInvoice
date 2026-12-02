@@ -5,22 +5,22 @@ inputs:
   dotnet-version:
     description: 'Installs and sets the .NET SDK Version'
     required: false
-    default: '10.0.x'
+    default: '11.0.x'
   java-version:
-    description: 'JDK version used by the Android build tools'
+    description: 'JDK version used by the Android build tools (.NET 11 for Android supports 21 to 25)'
     required: false
-    default: '17'
+    default: '25'
 
 runs:
   using: "composite"
   steps:
     - name: Setup .NET ${{ inputs.dotnet-version }}
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: '${{ inputs.dotnet-version }}'
 
     - name: Setup JDK ${{ inputs.java-version }}
-      uses: actions/setup-java@v5
+      uses: actions/setup-java@v6
       with:
         distribution: temurin
         java-version: '${{ inputs.java-version }}'

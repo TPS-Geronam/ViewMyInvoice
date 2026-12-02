@@ -1,18 +1,25 @@
 ﻿<Project Sdk="Uno.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net10.0-android;net10.0-ios;net10.0-browserwasm;net10.0-desktop;net10.0</TargetFrameworks>
+    <TargetFrameworks>net11.0-android;net11.0-ios;net11.0-browserwasm;net11.0-desktop;net11.0</TargetFrameworks>
 
     <!--
       Release enables PublishTrimmed, so the SDK defaults PublishRuntimeIdentifier to the host RID (win-x64)
       and adds it to RuntimeIdentifiers. Android then fails with XA0035 / NU1102 (no Mono win-x64 runtime pack).
     -->
-    <UseDefaultPublishRuntimeIdentifier Condition="'$(TargetFramework)' == 'net10.0-android'">false</UseDefaultPublishRuntimeIdentifier>
+    <UseDefaultPublishRuntimeIdentifier Condition="'$(TargetFramework)' == 'net11.0-android'">false</UseDefaultPublishRuntimeIdentifier>
 
     <!--
       Uno.Extensions persists the selected language (internal LocalizationSettings type) with reflection-based
       System.Text.Json, which is disabled by default in trimmed builds and made the WASM language switch throw.
     -->
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+
+    <!--
+      The plain net11.0 target only exists for ViewMyInvoice.Tests and has no Uno runtime host. Uno 7 generates a module
+      initializer that loads the native ICU library on startup, which that target does not deploy, so every test failed
+      with "Failed to load icuuc77".
+    -->
+    <SkipIcuDataInitializerGenerator Condition="'$(TargetFramework)' == 'net11.0'">true</SkipIcuDataInitializerGenerator>
 
     <OutputType>Exe</OutputType>
     <UnoSingleProject>true</UnoSingleProject>
@@ -46,19 +53,12 @@
       Localization;
       Navigation;
       ThemeService;
-      SkiaRenderer;
     </UnoFeatures>
   </PropertyGroup>
-    <!--
-      Program.cs uses the Win32 host, so the WPF runtime is never loaded. Uno.Sdk.Extras still bundles the WPF
-      shared framework into self-contained Windows publishes and refuses to do so when cross-publishing
-      (win-x86 / win-arm64 from an x64 host). Opt out of that step.
-    -->
-    <Target Name="_ViewMyInvoiceSkipWpfBundle" AfterTargets="_DetermineUnoAddWpfToPublishDirectory">
-        <PropertyGroup>
-            <_UnoPublishWpfSelfContained></_UnoPublishWpfSelfContained>
-        </PropertyGroup>
-    </Target>
+    <ItemGroup>
+        <!-- Uno.WinUI 7.0 reads this property in its ICU generator but does not make it visible to generators itself. -->
+        <CompilerVisibleProperty Include="SkipIcuDataInitializerGenerator" />
+    </ItemGroup>
     <ItemGroup>
         <Content Include="Assets\Resources\*.xml" />
         <EmbeddedResource Include="invoice_fields.*.json" LogicalName="%(Filename)%(Extension)" />
